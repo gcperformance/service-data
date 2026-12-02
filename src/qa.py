@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 from src.export import export_to_csv
 from src.load import load_csv
-from src.utils import dept_list, program_list
+from src.utils import dept_list, program_list_2
 
 def qa_check(si, ss, config, snapshot=False):
     try:
@@ -18,7 +18,7 @@ def qa_check(si, ss, config, snapshot=False):
         
         # Build then import department, program list from utilities
         dept = dept_list(config)
-        program = program_list(config)
+        program = program_list_2(config)
 
         # Determine the current date
         timezone = pytz.timezone('America/Montreal')

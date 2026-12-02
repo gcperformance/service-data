@@ -453,6 +453,49 @@ def program_list(config):
     except Exception as e:
         logger.error("Error: %s", e, exc_info=True)
 
+def program_list_2(config):
+    """Clean up existing program list found on infobase open gov resources. 
+    For use with QA validation. Replaces program_list"""
+    try:
+        program_df = load_csv('infobase_programs.csv', config)
+        program_df = program_df.loc[program_df['year']>=2018, ['year', 'organization_id', 'program_code', 'name_en','name_fr']]
+
+        clean_program_col_names = {
+            'year':'latest_valid_fy',
+            'name_en':'program_en',
+            'name_fr':'program_fr',
+            'organization_id': 'org_id',
+            'program_code':'program_id'
+        }
+
+        program_df = program_df.rename(columns=clean_program_col_names)
+
+        program_df_latest = program_df.groupby(['org_id', 'program_id'], as_index=False)['latest_valid_fy'].max()
+
+        program_df = program_df_latest.merge(program_df, on=['org_id','program_id', 'latest_valid_fy'], how='left')
+
+        def num_to_fy_alt(number): # Returns the fiscal year in XXXX-YYYY format from fy XXXX format
+            if (number > 999): 
+                return f'{number}-{number+1}'
+            else:
+                return np.nan
+
+        program_df['org_id'] = program_df['org_id'].astype(int)
+        program_df['latest_valid_fy'] = program_df['latest_valid_fy'].apply(num_to_fy_alt)
+
+        program_df = program_df[['org_id','program_id','latest_valid_fy', 'program_en', 'program_fr']]
+
+        UTILS_DIR = config['output_dir'] / config['utils_dir']
+        export_to_csv(
+            data_dict={'program_list':program_df},
+            output_dir=UTILS_DIR
+            )
+
+        return program_df
+    
+    except Exception as e:
+        logger.error("Error: %s", e, exc_info=True)
+
 def build_data_dictionary(config):
     """Builds a structured data dictionary from a JSON file, processes nested data, 
     renames columns, standardizes names, and exports to CSV."""
