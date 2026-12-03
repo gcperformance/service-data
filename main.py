@@ -33,15 +33,6 @@ def get_config():
         '2026-01-19'
     ]
 
-    # # Paths to tables that must change in order to publish
-    # local_and_live_paths = [
-    #     ['si_all', base_dir / 'outputs' / 'utils' / 'si_all.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/si_all.csv'],
-    #     ['ss_all', base_dir / 'outputs' / 'utils' / 'ss_all.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/ss_all.csv'],
-    #     ['drf', base_dir / 'outputs' / 'utils' / 'drf.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/drf.csv'],
-    #     ['program_list', base_dir / 'outputs' / 'utils' / 'program_list.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/program_list.csv'],
-    #     ['sid_registry', base_dir / 'inputs' / 'sid_registry.csv', 'https://raw.githubusercontent.com/gcperformance/utilities/refs/heads/master/goc-service-id-registry.csv']
-    # ]
-
     # Paths to tables that must change in order to run the script
     run_flag_paths = [
         ['si_2024', base_dir / 'inputs' / 'si_2024.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/si_2024.csv'],
