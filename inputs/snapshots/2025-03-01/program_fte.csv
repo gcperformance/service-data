@@ -1,4 +1,4 @@
-﻿year,program_type,program_id,organization_id,dept_code,program_id,fte_planned_1,fte_planned_2,fte_planned_3,fte
+﻿year,program_type,program_id,organization_id,dept_code,program_code,fte_planned_1,fte_planned_2,fte_planned_3,fte
 2018,,,1,,BWN01,171,171,171,183
 2018,,,1,,BWN02,179,179,179,184
 2018,,,1,,BWN03,23,23,23,17

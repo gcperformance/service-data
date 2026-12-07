@@ -249,7 +249,7 @@ def load_csv(file_name, config, snapshot=False):
 
     else:
         df = pd.read_csv(file_path, keep_default_na=False, na_values='')
-        logger.debug("Loaded %s from input (%d rows, %d columns)", file_path, df.shape[0], df.shape[1])
+        logger.debug("Loaded %s (%d rows, %d columns)", file_path, df.shape[0], df.shape[1])
         return df
 
 def run_script_check(config):

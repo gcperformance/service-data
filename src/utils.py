@@ -13,6 +13,7 @@ def dept_list(config, export=False):
     Get a list of departments with their English and French names.
     """
     try:
+        logger.debug('...')
         ib_orgs = load_csv('infobase_orgs.csv', config)
 
         # Restrict list of orgs to those active after the year 2000. Tidier dataset.
@@ -59,6 +60,7 @@ def sid_list(si, config, snapshot=False):
     Unique list of service IDs as reported in the latest fy
     """
     try:
+        logger.debug('...')
         sid_list = si.loc[:,
             [
                 'service_id', 
@@ -122,7 +124,8 @@ def build_drf(si, config, snapshot=False):
         else:
             return np.nan
     try:
-        drf = load_csv('rbpo.csv', config, False)
+        logger.debug('...')
+        drf = load_csv('rbpo.csv', config, snapshot)
         drf = standardize_column_names(drf)
         drf['fiscal_yr'] = drf['fiscal_yr'].apply(clean_fiscal_yr)
 
@@ -253,6 +256,7 @@ def build_drf(si, config, snapshot=False):
 
 def build_ifoi(config):
     try:
+        logger.debug('...')
         ifoi_en = load_csv('ifoi_en.csv', config)
         ifoi_fr = load_csv('ifoi_fr.csv', config)
 
@@ -284,6 +288,7 @@ def build_ifoi(config):
 
 def copy_org_var(config):
     try:
+        logger.debug('...')
         org_var = load_csv('org_var.csv', config)
         org_var = standardize_column_names(org_var)
 
@@ -300,6 +305,7 @@ def program_list(config):
     """Builds a list of programs for all fiscal years based on the tables
     by individual fiscal years in open gov. For use with QA validation"""
     try:
+        logger.debug('...')
         org_var = load_csv('org_var.csv', config)
 
         frames_en = []
@@ -457,6 +463,7 @@ def program_list_2(config):
     """Clean up existing program list found on infobase open gov resources. 
     For use with QA validation. Replaces program_list"""
     try:
+        logger.debug('...')
         program_df = load_csv('infobase_programs.csv', config)
         program_df = program_df.loc[program_df['year']>=2018, ['year', 'organization_id', 'program_code', 'name_en','name_fr']]
 
@@ -501,6 +508,7 @@ def build_data_dictionary(config):
     renames columns, standardizes names, and exports to CSV."""
     
     try:
+        logger.debug('...')
         INPUT_DIR = config['input_dir']
         file_path =  INPUT_DIR / 'service_data_dict.json'
         
@@ -588,9 +596,10 @@ def build_drf_2(si, config, snapshot=False):
         else:
             return np.nan
     try:
+        logger.debug('...')
         # Load the expenditure and FTE tables
-        program_expenditure = load_csv('program_expenditure.csv', config, False)
-        program_fte = load_csv('program_fte.csv', config, False)
+        program_expenditure = load_csv('program_expenditure.csv', config, snapshot)
+        program_fte = load_csv('program_fte.csv', config, snapshot)
 
         # Define the common columns between the fte and expenditure datasets
         program_id_cols = ['year', 'program_type', 'program_id', 'organization_id', 'dept_code', 'program_code']

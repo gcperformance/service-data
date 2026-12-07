@@ -1474,8 +1474,8 @@ def service_fte_spending(si, drf, config, snapshot=False):
         logger.debug('...')
         # === SPENDING & FTEs BY PROGRAM ===
         # Load DRF data from utils (i.e. RBPO)
-        drf = build_drf(si, config, snapshot)
-        drf['org_id'] = drf['org_id'].astype(int)
+        # drf = build_drf(si, config, snapshot)
+        # drf['org_id'] = drf['org_id'].astype(int)
 
         # =================================
         # service_fte_spending: FTEs and spending by programs delivering services
