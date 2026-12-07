@@ -13,7 +13,7 @@ Full service inventory merging 2018–2023 datasets with the 2024+ dataset. *`se
 - `service_description_en`: Short description of service in English
 - `service_description_fr`: Short description of service in French
 - `service_type`: Identifies the service type as outlined in the Guideline on Service and Digital. Multiple values are separated by a comma (,). Controlled values described in `dd_choices.csv`.
-- `service_recipient_type`: Identifies whether the service serves specific clients or groups or benefit society at large, rather than specific clients.
+- `service_recipient_type`: Identifies whether the service serves specific clients or groups or benefits society at large, rather than specific clients.
 - `service_scope`: Indicates whether the service is external or internal to government. Multiple values must be separated by a comma (,). Controlled values described in `dd_choices.csv`.
 - `client_target_groups`: Identifies the clients or target groups of the service. Multiple values must be separated by a comma (,). Controlled values described in `dd_choices.csv`.
 - `program_name_en`: English name of the program(s) responsible for delivering the service, as per the Chart of Accounts. Multiple values must be separated by a comma (,).
@@ -29,24 +29,24 @@ Full service inventory merging 2018–2023 datasets with the 2024+ dataset. *`se
 - `os_decision`: Identifies whether a client can be notified online of the outcome of their request for this service.
 - `os_issuance`: Identifies whether a client can receive the service output online, perhaps in the form of permits, certificates, money or information.
 - `os_issue_resolution_feedback`: Identifies whether a client can seek resolution to their issues or provide feedback online.
-- `os_comments_client_interaction_en`: English comments related to online services - client Interaction points. For any interaction points reported as "Not Applicable", comments have to be provided.
-- `os_comments_client_interaction_fr`: French comments related to online services - client Interaction points. For any interaction points reported as "Not Applicable", comments have to be provided.
+- `os_comments_client_interaction_en`: English comments related to online services - client Interaction points. For any interaction points reported as "Not Applicable", comments must be provided.
+- `os_comments_client_interaction_fr`: French comments related to online services - client Interaction points. For any interaction points reported as "Not Applicable", comments must be provided.
 - `how_has_the_service_been_assessed_for_accessibility`: *No longer collected as of 2023-24* How the online component of the service has been assessed for ICT accessibility
-- `last_service_review`: Identifies the fiscal year when the most recent service review was completed.
+- `last_service_review`: Identifies the most recent fiscal year in which a service review was performed on this service.
 - `last_service_improvement`: Identifies the most recent year in which this service was improved based on client feedback.
 - `sin_usage`: Identifies whether the Social Insurance Number (SIN) is used in the delivery of the service.
 - `cra_bn_identifier_usage`: Identifies whether the Canada Revenue Agency's Business Number is used in the delivery of the service as the standard identifier in accordance with the Data reference standard on the business number.
 - `num_phone_enquiries`: Identifies the number of enquiries about the service received in this fiscal year. Note: This field represents only requests for information about the service. Report service requests or applications submitted by telephone in the "telephone applications" field. Note: This field is not included in 'Total Applications'.
-- `num_applications_by_phone`: Identifies the number of applications submitted in a fiscal year for the telephone channel.
+- `num_applications_by_phone`: Identifies the number of applications submitted for this service in a fiscal year for the telephone channel.
 - `num_website_visits`: Identifies the number of visits to the service's website in a fiscal year. Note: This field is not included in 'Total Applications'.
-- `num_applications_online`: Identifies the number of applications submitted in a fiscal year for the online channel. Examples include applications received via a website/online portal, via web forms (e.g., MyPayEnquiry) and digitally administered audits and evaluations.
-- `num_applications_in_person`: Identifies number of applications received in-person in a fiscal year for the service. Examples include in-person applications, volume of inspections, audits, evaluations, etc.
-- `num_applications_by_mail`: Identifies the number of applications received through postal mail in a fiscal year.
-- `num_applications_by_email`: Identifies the number of applications received through email in a fiscal year for the service.
-- `num_applications_by_fax`: Identifies the number of applications received through fax in a fiscal year for the service. 
+- `num_applications_online`: Identifies the number of applications submitted for this service in a fiscal year for the online channel. Examples include applications received via a website/online portal, via web forms (e.g., MyPayEnquiry) and digitally administered audits and evaluations.
+- `num_applications_in_person`: Identifies number of applications received in-person for this service in a fiscal year. Examples include in-person applications, volume of inspections, audits, evaluations, etc.
+- `num_applications_by_mail`: Identifies the number of applications received through postal mail for this service  in a fiscal year.
+- `num_applications_by_email`: Identifies the number of applications received through email for this service in a fiscal year.
+- `num_applications_by_fax`: Identifies the number of applications received through fax for this service in a fiscal year. 
 - `num_applications_by_other`: Identifies the number of applications received through other channels not listed in a fiscal year for the service. If service volumes are not tracked by channel, they are included in this field.
-- `special_remarks_en`: Provides additional space for English comments related to volumetrics information.
-- `special_remarks_fr`: Provides additional space for French comments related to volumetrics information.
+- `special_remarks_en`: Provides additional space for English comments related to volumetrics, applications information.
+- `special_remarks_fr`: Provides additional space for French comments related to volumetrics, applications information.
 - `service_uri_en`: Identifies the departmental webpage where the service is described and/or accessed in English.
 - `service_uri_fr`: Identifies the departmental webpage where the service is described and/or accessed in French.
 - `num_applications_total`: Identifies the total number of applications submitted in a fiscal year for all application channels.

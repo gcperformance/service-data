@@ -404,10 +404,11 @@ def qa_report(si_qa, ss_qa, config, snapshot=False):
             var_name='issue', 
             value_name='issue_present')
 
+        # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS
         # Filter data only for records where there is a qa issue
         si_qa_report = si_qa_report[
             (si_qa_report['issue_present']) & 
-            (si_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025']))
+            (si_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025'])) # UPDATE
         ]
 
         si_qa_report = pd.merge(
@@ -464,7 +465,11 @@ def qa_report(si_qa, ss_qa, config, snapshot=False):
 
         ss_qa_report = pd.melt(ss_qa, id_vars=ss_report_cols, value_vars=critical_ss_qa_cols, var_name='issue', value_name='issue_present')
 
-        ss_qa_report = ss_qa_report[(ss_qa_report['issue_present'] & ss_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025']))]
+        # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS
+        ss_qa_report = ss_qa_report[
+            (ss_qa_report['issue_present'] & 
+             ss_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025'])) # UPDATE
+        ]
 
         ss_qa_report = pd.merge(
             ss_qa_report, 

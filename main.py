@@ -41,6 +41,7 @@ def get_config():
         ['ss_2018', base_dir / 'inputs' / 'ss_2018.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/ss_2018.csv'],
         # ['program_expenditure', base_dir / 'inputs' / 'program_expenditure.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/program_expenditure.csv'],
         # ['program_fte', base_dir / 'inputs' / 'program_fte.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/program_fte.csv'],
+        ['rbpo', base_dir / 'inputs' / 'rbpo.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/rbpo.csv'],
         ['sid_registry', base_dir / 'inputs' / 'sid_registry.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/sid_registry.csv']
     ]
 

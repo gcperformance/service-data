@@ -567,3 +567,182 @@ def build_data_dictionary(config):
     except Exception as e:
         logger.error("Error: %s", e, exc_info=True)
     
+def build_drf_2(si, config, snapshot=False):
+    """
+    Load and clean DRF data
+    """
+    def fy_to_num(fiscal_yr): # Convert fiscal year strings to numbers.
+        if pd.isna(fiscal_yr):
+            return np.nan
+        return pd.to_numeric(str(fiscal_yr).split('-')[-1], errors='coerce') # Load and normalize
+
+    def num_to_fy(number): # Returns the fiscal year in XXXX-YYYY format from fy YYYY format
+        if (number > 999): 
+            return f'{number-1}-{number}'
+        else:
+            return np.nan
+
+    def num_to_fy_alt(number): # Returns the fiscal year in XXXX-YYYY format from fy XXXX format
+        if (number > 999): 
+            return f'{number}-{number+1}'
+        else:
+            return np.nan
+    try:
+        # Load the expenditure and FTE tables
+        program_expenditure = load_csv('program_expenditure.csv', config, False)
+        program_fte = load_csv('program_fte.csv', config, False)
+
+        # Define the common columns between the fte and expenditure datasets
+        program_id_cols = ['year', 'program_type', 'program_id', 'organization_id', 'dept_code', 'program_code']
+
+        # Merge tables into a single one
+        drf = pd.merge(left=program_fte, right=program_expenditure, how='outer', on=program_id_cols).reset_index()
+
+        # Drop unnecessary columns
+        drf['fiscal_yr'] = drf['year'].apply(num_to_fy_alt)
+        drf = drf.drop(columns=['year', 'program_id', 'dept_code'])
+        drf = standardize_column_names(drf)
+
+        # Re-order cols in new consolidated file
+        drf = (
+            drf.loc[:, [
+                'fiscal_yr', 
+                'org_id', 
+                'program_id', 
+                'expenditure_planned_1', 
+                'expenditure_planned_2', 
+                'expenditure_planned_3', 
+                'expenditure',
+                'fte_planned_1',
+                'fte_planned_2',
+                'fte_planned_3',
+                'fte'
+            ]]
+        )
+
+        # Define columns related to planned and actual measures: spending and FTEs
+        # These columns will be unpivoted / melted
+        fte_spend_cols = [
+            'expenditure_planned_1', 
+            'expenditure_planned_2', 
+            'expenditure_planned_3', 
+            'expenditure',
+            'fte_planned_1',
+            'fte_planned_2',
+            'fte_planned_3',
+            'fte'
+        ]
+
+        # Melt (unpivot) the DataFrame to long format
+        drf = pd.melt(
+            drf, 
+            id_vars=['fiscal_yr', 'org_id', 'program_id'], 
+            value_vars=fte_spend_cols, 
+            var_name='spendfte_plan_actual_yr', 
+            value_name='measure'
+        )
+
+        # Split 'spendfte_plan_actual_yr' into separate columns for planned/actual, spending/FTEs, and year offset (e.g. _1, _2, _3)
+        drf[['spending_fte', 'planned_actual', 'yr_adjust']] = drf['spendfte_plan_actual_yr'].str.split('_', n=2, expand=True)
+        drf['planned_actual']=drf['planned_actual'].fillna('actual')
+        drf['yr_adjust'] = drf['yr_adjust'].fillna('1').astype(int) - 1
+
+        # Calculate 4-digit 'measure_yr' and 'report_yr' from 'fiscal_yr' and 'yr_adjust'
+        drf['report_yr'] = drf['fiscal_yr'].apply(fy_to_num)
+        drf['measure_yr'] = (drf['fiscal_yr'].apply(fy_to_num) + drf['yr_adjust'])
+
+        # Latest SI fiscal year per org (end year as int)
+        si_latest = (si.assign(latest_fy_end=pd.to_numeric(si['fiscal_yr'].str.split('-').str[-1], errors='coerce'))
+                    .groupby('org_id', as_index=False)['latest_fy_end'].max()
+                    .rename(columns={'latest_fy_end':'latest_si_yr'}))
+
+        drf = drf.merge(si_latest, on='org_id', how='left')
+        drf['latest_si_yr'] = drf['latest_si_yr'].fillna(0).astype(int)
+
+        # dept['org_id'] = pd.to_numeric(dept['org_id'], errors='coerce').astype(int)
+        drf['org_id'] = pd.to_numeric(drf['org_id'], errors='coerce').astype(int)
+
+        # check = drf.loc[drf['latest_si_yr'].isna(), ['fiscal_yr', 'org_id']].merge(dept, how='left', on='org_id').drop_duplicates()
+
+        # Split planned vs actual; only drop blank measures
+        drf_actuals = drf[drf['planned_actual']=='actual'].dropna(subset=['measure']).copy()
+        drf_planned = drf[drf['planned_actual']=='planned'].dropna(subset=['measure']).copy()
+
+
+        # === Process actuals ===
+        # Drop any actuals from the fiscal year in progress, they are likely to be incomplete values / values to date
+        # The fiscal year in progress will be indicated with a blank/na in the ftes field
+        # Determine the highest measure/report year for actuals
+        latest_actuals = drf_actuals[(drf_actuals['spending_fte'] == 'fte') & (drf_actuals['measure'].notna())] \
+                            .groupby(['org_id', 'program_id'], as_index=False) \
+                            .agg(latest_report_yr_actuals=('report_yr', 'max'))
+
+        # Merge in the highest measure year for actuals in the actuals table
+        drf_actuals = drf_actuals.merge(latest_actuals, on=['org_id', 'program_id'], how='left') 
+
+        # Only keep actual years that are less than or equal to the latest actual report year
+        # fillna(0) assures that all actual values are included, even if there are not associated actual report years
+        drf_actuals = drf_actuals[
+            drf_actuals['measure_yr'] <= (drf_actuals['latest_report_yr_actuals'].fillna(0))
+        ]
+        drf_actuals['measure'] = drf_actuals['measure'].fillna(0)
+
+        # === Process planned ===
+        # Merge in the highest measure year for actuals in the planned table
+        drf_planned = drf_planned.merge(latest_actuals, on=['org_id', 'program_id'], how='left') 
+
+        # Only keep planned years that are greater than the latest actual report year
+        # fillna(0) assures that all planned values are included, even if there are not associated actual report years
+        drf_planned = drf_planned[
+            drf_planned['measure_yr'] > (drf_planned['latest_report_yr_actuals'].fillna(0))
+        ]
+
+        # Each report year has 3 measure years for planned values.
+        # Only keep records that have the highest report year for that given program, measure type, and measure year
+        idx = (drf_planned
+            .groupby(['org_id', 'program_id', 'spending_fte', 'measure_yr'])['report_yr']
+            .idxmax())
+        drf_planned = drf_planned.loc[idx]
+
+        # === Recombine actuals and planned ===
+        drf = pd.concat([drf_actuals, drf_planned], ignore_index=True)
+
+        drf = drf[[
+            'org_id', 
+            'latest_si_yr', 
+            'program_id', 
+            'report_yr', 
+            'measure_yr', 
+            'planned_actual', 
+            'spending_fte',
+            'measure']].reset_index(drop=True)
+
+        # Set up si_link_yr: a fiscal year column to be able to include years in the drf
+        # beyond the service inventory when joining by service id and fy.
+        # if measure year > latest service fy, si_link_yr = latest service fy, else use si_link_yr = measure_yr
+        drf['latest_si_yr'] = drf['latest_si_yr'].fillna(0).astype(int)
+        drf.loc[drf['measure_yr']>drf['latest_si_yr'], 'si_link_yr'] = drf['latest_si_yr']
+        drf.loc[drf['measure_yr']<=drf['latest_si_yr'], 'si_link_yr'] = drf['measure_yr']
+        drf['si_link_yr'] = drf['si_link_yr'].astype('Int64')
+
+        # Format fiscal years back to strings
+        drf['latest_si_yr'] = drf['latest_si_yr'].apply(num_to_fy)
+        drf['report_yr'] = drf['report_yr'].apply(num_to_fy)
+        drf['measure_yr'] = drf['measure_yr'].apply(num_to_fy)
+        drf['si_link_yr'] = drf['si_link_yr'].apply(num_to_fy)
+
+        if snapshot:
+            OUTPUT_DIR = config['output_dir'] / 'snapshots' / snapshot
+        else:
+            OUTPUT_DIR = config['output_dir']
+
+        UTILS_DIR = OUTPUT_DIR / config['utils_dir']
+        export_to_csv(
+            data_dict={'drf2': drf},
+            output_dir=UTILS_DIR,
+            snapshot=snapshot
+        )
+
+        return drf
+
+    except Exception as e: logger.error("Error: %s", e, exc_info=True)

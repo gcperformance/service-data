@@ -288,12 +288,12 @@ def run_script_check(config):
 
         # Stop once a difference is found
         if run_flag:
-            logger.info(f'{differences.shape[0]} differences identified in {table}, running script, publishing release')
+            logger.info(f'{differences.shape[0]} differences identified in {table}, running script')
             break
         else:
             logger.info(f'No difference for input {table}. live:{live.shape[0]} rows, {live.shape[1]} cols; local:{local.shape[0]} rows, {local.shape[1]} cols')
 
     if not run_flag:
-        logger.info('No differences identified in inputs. Script will not run, release will not publish.')    
+        logger.info('No differences identified in inputs. Script will not run.')    
 
     return run_flag
