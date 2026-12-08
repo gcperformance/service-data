@@ -302,7 +302,8 @@ def copy_org_var(config):
         logger.error("Error: %s", e, exc_info=True)
 
 def program_list(config):
-    """Builds a list of programs for all fiscal years based on the tables
+    """Deprecated - use program_list_2.
+    Builds a list of programs for all fiscal years based on the tables
     by individual fiscal years in open gov. For use with QA validation"""
     try:
         logger.debug('...')

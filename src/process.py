@@ -1,6 +1,6 @@
 import pandas as pd
 import numpy as np
-import logging, sys
+import logging
 logger = logging.getLogger(__name__)
 
 from src.export import export_to_csv
