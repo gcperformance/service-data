@@ -2,27 +2,6 @@ snapshots_list:
 - "2025-03-01"
 - "2026-01-19"
 
-local_and_live_paths:
-  - name: si_all
-    local_path: outputs/utils/si_all.csv
-    url: https://github.com/gcperformance/service-data/releases/latest/download/si_all.csv
-
-  - name: ss_all
-    local_path: outputs/utils/ss_all.csv
-    url: https://github.com/gcperformance/service-data/releases/latest/download/ss_all.csv
-
-  - name: drf
-    local_path: outputs/utils/drf.csv
-    url: https://github.com/gcperformance/service-data/releases/latest/download/drf.csv
-
-  - name: program_list
-    local_path: outputs/utils/program_list.csv
-    url: https://github.com/gcperformance/service-data/releases/latest/download/program_list.csv
-
-  - name: sid_registry
-    local_path: inputs/sid_registry.csv
-    url: https://raw.githubusercontent.com/gcperformance/utilities/refs/heads/master/goc-service-id-registry.csv
-
 run_flag_paths:
   - name: si_2024
     local_path: inputs/si_2024.csv
@@ -40,13 +19,13 @@ run_flag_paths:
     local_path: inputs/ss_2018.csv
     url: https://github.com/gcperformance/service-data/releases/latest/download/ss_2018.csv
 
-  - name: program_expenditure
-    local_path: inputs/program_expenditure.csv
-    url: https://github.com/gcperformance/service-data/releases/latest/download/program_expenditure.csv
+  # - name: program_expenditure
+  #   local_path: inputs/program_expenditure.csv
+  #   url: https://github.com/gcperformance/service-data/releases/latest/download/program_expenditure.csv
   
-  - name: program_fte
-    local_path: inputs/program_fte.csv
-    url: https://github.com/gcperformance/service-data/releases/latest/download/program_fte.csv
+  # - name: program_fte
+  #   local_path: inputs/program_fte.csv
+  #   url: https://github.com/gcperformance/service-data/releases/latest/download/program_fte.csv
 
   - name: rbpo
     local_path: inputs/rbpo.csv
@@ -73,28 +52,28 @@ csv_urls:
 json_urls:
  service_data_dict: https://open.canada.ca/data/en/recombinant-published-schema/service.json
 
-program_urls_en:
- 2018-2019: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-eng.csv
- 2019-2020: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-eng.csv
- 2020-2021: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-eng.csv
- 2021-2022: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-eng.csv
- 2022-2023: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-eng.csv
- 2023-2024: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-eng.csv
- 2024-2025: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-eng.csv
- 2025-2026: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-eng.csv
+# program_urls_en:
+#  2018-2019: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-eng.csv
+#  2019-2020: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-eng.csv
+#  2020-2021: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-eng.csv
+#  2021-2022: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-eng.csv
+#  2022-2023: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-eng.csv
+#  2023-2024: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-eng.csv
+#  2024-2025: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-eng.csv
+#  2025-2026: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-eng.csv
 
-program_urls_fr:
- 2018-2019: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-fra.csv
- 2019-2020: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-fra.csv
- 2020-2021: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-fra.csv
- 2021-2022: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-fra.csv
- 2022-2023: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-fra.csv
- 2023-2024: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-fra.csv
- 2024-2025: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-fra.csv
- 2025-2026: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-fra.csv
+# program_urls_fr:
+#  2018-2019: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-fra.csv
+#  2019-2020: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-fra.csv
+#  2020-2021: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-fra.csv
+#  2021-2022: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-fra.csv
+#  2022-2023: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-fra.csv
+#  2023-2024: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-fra.csv
+#  2024-2025: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-fra.csv
+#  2025-2026: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-fra.csv
 
-program_urls_enfr:
- 2026-2027: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2627.csv
+# program_urls_enfr:
+#  2026-2027: https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2627.csv
 
 APP_COLS: 
 - num_applications_by_phone

@@ -33,7 +33,6 @@ def get_config():
 
     # List of valid snapshots to run
     snapshots_list = config["snapshots_list"]
-    print(snapshots_list)
 
     # Paths to tables that must change in order to run the script
     run_flag_paths = [
@@ -41,8 +40,8 @@ def get_config():
             item["name"],
             base_dir / item["local_path"],
             item["url"],
-     ]
-    for item in config["run_flag_paths"]
+        ]
+        for item in config["run_flag_paths"]
     ]
 
     # Links to data for download
@@ -51,6 +50,7 @@ def get_config():
     # program_urls_en = config["program_urls_en"]
     # program_urls_fr = config["program_urls_fr"]
     # program_urls_enfr = config["program_urls_enfr"]
+
 
     # Recurring column lists
     APP_COLS = config["APP_COLS"]
