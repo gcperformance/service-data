@@ -227,7 +227,7 @@ def load_csv(file_name, config, snapshot=False):
             raise MissingInput(f"File not found in input_dir: {file_path}")
 
     except MissingInput as e:
-        logger.info("Missing file: %s, will check for backup file", file_path)    
+        logger.info("Missing file: %s", file_path)    
         try:
             INPUT_DIR = config['input_dir'] / 'backups'
             file_path = INPUT_DIR / file_name

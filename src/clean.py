@@ -14,7 +14,6 @@ def clean_percentage(value):
     except Exception as e:
         logger.error("Error: %s", e, exc_info=True)
 
-
 def clean_fiscal_yr(yr):
     """Convert fiscal years to XXXX-YYYY format"""
     try:
@@ -44,7 +43,6 @@ def clean_fiscal_yr(yr):
 
     except Exception as e:
         logger.error("Error: %s", e, exc_info=True)
-
 
 def split_and_uppercase_to_sorted_string(s):
     return ', '.join(sorted(val.replace(' ','').upper() for val in s.split(',')))
@@ -91,7 +89,6 @@ def standardize_column_names(df):
     
     except Exception as e:
         logger.error("Error: %s", e, exc_info=True)
-
 
 def to_snake_case(input_string):
     """

@@ -476,8 +476,7 @@ def program_list_2(config):
             'program_code':'program_id'
         }
 
-        program_df = program_df.rename(columns=clean_program_col_names)
-
+        program_df = program_df.rename(columns=clean_program_col_names).drop_duplicates()
         program_df_latest = program_df.groupby(['org_id', 'program_id'], as_index=False)['latest_valid_fy'].max()
 
         program_df = program_df_latest.merge(program_df, on=['org_id','program_id', 'latest_valid_fy'], how='left')

@@ -3,7 +3,7 @@
 
 ### Introduction
 
-This Python project processes Government of Canada service-related data, merging historical and current datasets to produce structured CSV outputs for visualization and further analysis.
+This Python project processes Government of Canada Service Inventory data, merging historical and current datasets to produce structured CSV outputs for visualization and further analysis.
 
 ### Key Features
 - **Data ingestion**: Downloads and processes service inventory and service standard performance data.
@@ -41,7 +41,7 @@ python main.py  # Runs full processing pipeline
 - `--local`: Runs the script without downloading new datasets.
 - `--live`: Runs the script without any snapshot-related calculations.
 - `--download`: Downloads the input data without running the process.
-- `--forcepublish`: Ensures a release is published, even if there are no changes to the underlying data. Forces the 'publish.flag' file to be created
+- `--forcerun`: Ensures the script is ran, even if there are no changes to the underlying data. Forces the 'publish.flag' file to be created
 - `--help`: Provides additional help.
 
 ---
@@ -52,18 +52,23 @@ python main.py  # Runs full processing pipeline
 - **Content**: Government of Canada service inventory, associated standards, and performance, along with relevant data dictionaries.
 - **Update Frequency**: Annually, typically in January
 
-### [Departmental Plans and Departmental Results Reports](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/64774bc1-c90a-4ae2-a3ac-d9b50673a895)
-- **File**: `rbpo.csv`
-- **Content**: Expenditures and Full-Time Equivalents (FTEs) by program and organization.
+### [Departmental Plans and Departmental Results Reports - Expenditures by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/55934650-3380-44d5-82c1-bb68f8cc5abb)
+- **Files**: `program_expenditure.csv`
+- **Content**: Expenditures by program and organization. Replaced old consolidated expenditure and fte format as of December 2026. Resource compiled for GC Infobase.
 - **Update Frequency**: Annually
 
-### [Program codes list as per the Government-wide Chart of Accounts](https://open.canada.ca/data/en/dataset/3c371e57-d487-49fa-bb0d-352ae8dd6e4e)
-- **Files**: `cp-pc-XXYY-eng.csv`,`cp-pc-XXYY-fra.csv` 
-- **Content**: List of valid programs in french and english by department for all fiscal years (20XX-20YY) from 2018-2019 to latest available.
+### [Departmental Plans and Departmental Results Reports - Full-time equivalents (FTEs) by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/49569acc-b550-412e-b789-01d1ac96d879)
+- **Files**: `program_fte.csv`
+- **Content**: FTEs by program and organization. Replaced old consolidated expenditure and fte format as of December 2026. Resource compiled for GC Infobase.
 - **Update Frequency**: Annually
 
-### [Inventory of federal organisations and interests](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/7c131a87-7784-4208-8e5c-043451240d95)
-- **Files**: `ifoi_en.csv`, `ifoi_fr.csv`
+### [Program code list](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/8d3cd22d-15b0-468a-bb75-c1e736107c45)
+- **Files**: `infobase_programs.csv`
+- **Content**: List of valid programs in French and English by department. Resource compiled for GC Infobase.
+- **Update Frequency**: Annually
+
+### [Federal organization list](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/d9f87f7f-62f9-4baf-a803-2d8743f38e76)
+- **Files**: `infobase_orgs.csv`
 - **Content**: Comprehensive list of organizations relevant to the Government of Canada, notably departments and agencies.
 - **Update Frequency**: Ad-hoc
 
@@ -71,6 +76,11 @@ python main.py  # Runs full processing pipeline
 - **Files**: `org_var.csv`, `serv_prog.csv`, `sid_registry.csv`
 - **Content**: A manually updated list of every organization, department, and agency with their associated names mapped to a single numeric ID (`org_var.csv`). Long-form program names from the 2018-2023 service inventory mapped to program IDs from Departmental Plans and Results Reports (`serv_prog.csv`), and the service ID number registry which links the service ID number to its assigned department or agency (`sid_registry.csv`).
 - **Update Frequency**: Ad-hoc
+
+### [Departmental Plans and Departmental Results Reports - old consolidated format](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/64774bc1-c90a-4ae2-a3ac-d9b50673a895)
+- **Files**: `rbpo.csv`
+- **Content**: Expenditures and Full-Time Equivalents (FTEs) by program and organization. Replaced by new format in December 2026. Resource compiled for GC Infobase.
+- **Update Frequency**: Annually
 
 ---
 ## Conventions
@@ -91,6 +101,11 @@ The [Policy on Service and Digital](https://www.tbs-sct.canada.ca/pol/doc-eng.as
 - Releases indicate which files are generated from the snapshot by prepending the date to the file name, for example `2025-03-01_si.csv` is equivalent to `si.csv`, but based on data from March 1, 2025.
 - Running the main.py script will generate new outputs with the static snapshot input files for the service inventory (`si_2018.csv`, `si_2024.csv`), service standards (`ss_2018.csv`, `ss_2024.csv`), and departmental results (`rbpo.csv`) data, but retrieving the latest other data.
 
+### Script runs only on change of underlying input data
+- After downloading the input files but before processing the data into new files the script compares local downloaded versions to the live published versions of a handful of key files.
+- The rest of the script is only run if there is a difference detected between the local and the live version. If a difference is detected, a `publish.flag` file is created to instruct the bash client to publish the release.
+- The files consulted are: `si_2024.csv`, `ss_2024.csv`, `si_2018.csv`, `ss_2018.csv`, `sid_registry.csv`, `rbpo.csv`, `program_expenditure.csv`, `program_fte.csv`
+
 ---
 ## Script outputs (outputs/)
 *All script outputs are present in the releases and available to consult remotely*
@@ -109,7 +124,9 @@ For a more detailed description of each file and field, please consult [README_i
 - `ib_all.csv`: Table to review and confirm GC Infobase figures by organization and fiscal year.
 - `maf_all.csv`: Results of MAF questions by organization and fiscal year.
 - `oecd_digital_gov_survey.csv`: Results for OECD Digital Government Survey by fiscal year.
-- `service_fte_spending.csv`: FTEs and spending for programs delivering services.
+- `rcp.csv`: Supports the analysis for the annual Treasury Board of Canada Secretariat Risk and Compliance Process
+- `service_fte_spending.csv`: FTEs and expenditures for programs delivering services. Based on old consolidated format for FTEs and expenditures (`rbpo.csv`). Will eventually be replaced.
+- `service_fte_spending_2.csv`: FTEs and expenditures for programs delivering services. Based on new files for FTE and expenditure. (`program_expenditure.csv`, `program_fte.csv`)
 - `si_oip.csv`: Online interaction points activation status by service and fiscal year.
 - `si_reviews.csv`: Count of services reviewed or improved in the past 5 years by organization and fiscal year.
 - `si_vol.csv`: Service interaction volume by service, fiscal year, and channel.
@@ -125,11 +142,11 @@ For a more detailed description of each file and field, please consult [README_i
 - `dd_choices.csv`: Correspondence table between codes that appear in `ss` and `si` and their names, "dd" referring to data dictionary.
 - `dd_field_names.csv`: A list of translated field names and metadata for `si` (`resource_name`=`service`) and `ss` (`resource_name`=`service_std`).
 - `dd_program`: List of valid program codes and names.
-- `dept.csv`: A tidy unique list of departments with their IFOI IDs.
-- `drf.csv`: A flattened Departmental plans and Departmental results report.
-- `ifoi.csv`: Exhaustive list of departmental info in English and French
+- `dept.csv`: A tidy unique list of departments with their Infobase IDs.
+- `drf.csv`: A flattened Departmental plans and Departmental results report with expenditure and FTE data. Based on old consolidated format. (`rbpo.csv`)
+- `drf2.csv`: A flattened Departmental plans and Departmental results report with expenditure and FTE data. Based on new split FTE expenditure format. (`program_expenditure.csv`, `program_fte.csv`)
 - `org_var.csv`: Duplicate-permitted list of variant department names and their IFOI ID.
-- `program_list.csv`: 
+- `program_list.csv`: Tidy list of programs based on `infobase_programs.csv`
 - `sid_list.csv`: Unique list of service IDs with latest reporting year and department.
 - `si_all.csv`: Full service inventory merging 2018–2023 datasets with the 2024 dataset. All `service_scope` included.
 - `ss_all.csv`: Full service standard dataset merging 2018–2023 datasets with the 2024 dataset. All `service_scope` included.
@@ -169,10 +186,11 @@ For a more detailed description of each file and field, please consult [README_i
 ---
 
 ### Release Schedule
+*Releases published only on change to underlying data*
 
-- **Automatic**: New release created on every push to master branch
-- **On change**: Script is run daily, releases published only on change to underlying data
-- **Manual**: Can be triggered through GitHub Actions workflow
+- **Automatic**: Script is run on every push to master branch
+- **On change**: Script is run daily
+- **Manual**: Script can be triggered through GitHub Actions workflow
 
 ### Release Format
 
