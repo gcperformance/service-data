@@ -8,8 +8,6 @@ from src.load import load_csv
 from src.export import export_to_csv
 from src.utils import dept_list
 
-# UTILS_DIR = Path(__file__).parent.parent / "outputs" / "utils"
-
 def merge_si(config, snapshot=False):
     """Combining service inventory data from previous (2018) and current (2024) format"""
     try:

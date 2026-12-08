@@ -4,14 +4,13 @@ import time
 import argparse
 import os
 from pathlib import Path
-from datetime import datetime
 
-from src.load import download_csv_files, download_json_files, download_program_csv_files, clean_out_input_directory, run_script_check
+from src.load import download_csv_files, download_json_files, clean_out_input_directory, run_script_check
 from src.merge import merge_si, merge_ss
 from src.process import process_files
 from src.qa import qa_check
-from src.utils import build_ifoi, copy_org_var, build_data_dictionary
-from src.comp import build_compare_file, publish_release
+from src.utils import copy_org_var, build_data_dictionary
+from src.comp import build_compare_file
 
 
 def get_config():
@@ -33,21 +32,14 @@ def get_config():
         '2026-01-19'
     ]
 
-    # # Paths to tables that must change in order to publish
-    # local_and_live_paths = [
-    #     ['si_all', base_dir / 'outputs' / 'utils' / 'si_all.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/si_all.csv'],
-    #     ['ss_all', base_dir / 'outputs' / 'utils' / 'ss_all.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/ss_all.csv'],
-    #     ['drf', base_dir / 'outputs' / 'utils' / 'drf.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/drf.csv'],
-    #     ['program_list', base_dir / 'outputs' / 'utils' / 'program_list.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/program_list.csv'],
-    #     ['sid_registry', base_dir / 'inputs' / 'sid_registry.csv', 'https://raw.githubusercontent.com/gcperformance/utilities/refs/heads/master/goc-service-id-registry.csv']
-    # ]
-
     # Paths to tables that must change in order to run the script
     run_flag_paths = [
         ['si_2024', base_dir / 'inputs' / 'si_2024.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/si_2024.csv'],
         ['si_2018', base_dir / 'inputs' / 'si_2018.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/si_2018.csv'],
         ['ss_2024', base_dir / 'inputs' / 'ss_2024.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/ss_2024.csv'],
         ['ss_2018', base_dir / 'inputs' / 'ss_2018.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/ss_2018.csv'],
+        # ['program_expenditure', base_dir / 'inputs' / 'program_expenditure.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/program_expenditure.csv'],
+        # ['program_fte', base_dir / 'inputs' / 'program_fte.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/program_fte.csv'],
         ['rbpo', base_dir / 'inputs' / 'rbpo.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/rbpo.csv'],
         ['sid_registry', base_dir / 'inputs' / 'sid_registry.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/sid_registry.csv']
     ]
@@ -65,7 +57,10 @@ def get_config():
         # 'ifoi_fr': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/45069fe9-abe3-437f-97dd-3f64958bfa85/download/ifoi_roif_fr.csv', no longer in use
         'rbpo': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/64774bc1-c90a-4ae2-a3ac-d9b50673a895/download/rbpo_rppo_en.csv',
         # 'op_cost': 'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/respessentielles-coreresp/respessentielles-coreresp.csv'   no longer in use
-        'infobase_orgs': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/d9f87f7f-62f9-4baf-a803-2d8743f38e76/download/organizations.csv'
+        'infobase_orgs': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/d9f87f7f-62f9-4baf-a803-2d8743f38e76/download/organizations.csv',
+        'infobase_programs': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/8d3cd22d-15b0-468a-bb75-c1e736107c45/download/programs.csv',
+        'program_expenditure' : 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/55934650-3380-44d5-82c1-bb68f8cc5abb/download/programs_spending.csv',
+        'program_fte' : 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/49569acc-b550-412e-b789-01d1ac96d879/download/programs_ftes.csv'
     }
 
 
@@ -73,31 +68,31 @@ def get_config():
         'service_data_dict': 'https://open.canada.ca/data/en/recombinant-published-schema/service.json'
     }
 
-    program_urls_en = {
-        '2018-2019':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-eng.csv',
-        '2019-2020':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-eng.csv',
-        '2020-2021':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-eng.csv',
-        '2021-2022':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-eng.csv',
-        '2022-2023':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-eng.csv',
-        '2023-2024':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-eng.csv',
-        '2024-2025':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-eng.csv',
-        '2025-2026':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-eng.csv'
-    }
+    # program_urls_en = {
+    #     '2018-2019':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-eng.csv',
+    #     '2019-2020':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-eng.csv',
+    #     '2020-2021':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-eng.csv',
+    #     '2021-2022':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-eng.csv',
+    #     '2022-2023':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-eng.csv',
+    #     '2023-2024':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-eng.csv',
+    #     '2024-2025':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-eng.csv',
+    #     '2025-2026':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-eng.csv'
+    # }
 
-    program_urls_fr = {
-        '2018-2019':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-fra.csv',
-        '2019-2020':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-fra.csv',
-        '2020-2021':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-fra.csv',
-        '2021-2022':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-fra.csv',
-        '2022-2023':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-fra.csv',
-        '2023-2024':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-fra.csv',
-        '2024-2025':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-fra.csv',
-        '2025-2026':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-fra.csv'
-        }
+    # program_urls_fr = {
+    #     '2018-2019':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-fra.csv',
+    #     '2019-2020':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-fra.csv',
+    #     '2020-2021':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-fra.csv',
+    #     '2021-2022':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-fra.csv',
+    #     '2022-2023':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-fra.csv',
+    #     '2023-2024':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-fra.csv',
+    #     '2024-2025':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-fra.csv',
+    #     '2025-2026':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-fra.csv'
+    #     }
 
-    program_urls_enfr = {
-        '2026-2027':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2627.csv'
-    }
+    # program_urls_enfr = {
+    #     '2026-2027':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2627.csv'
+    # }
 
     # Recurring column lists
     APP_COLS = [
@@ -128,9 +123,9 @@ def get_config():
         "qa_dir": qa_dir,
         "csv_urls": csv_urls,
         "json_urls": json_urls,
-        "program_csv_urls_en": program_urls_en,
-        "program_csv_urls_fr": program_urls_fr,
-        "program_csv_urls_enfr": program_urls_enfr,
+        # "program_csv_urls_en": program_urls_en,
+        # "program_csv_urls_fr": program_urls_fr,
+        # "program_csv_urls_enfr": program_urls_enfr,
         "app_cols": APP_COLS,
         "oip_cols": OIP_COLS,
         "run_flag_paths": run_flag_paths
@@ -214,7 +209,7 @@ def main():
             logger.info("Downloading raw data...")
             download_csv_files(config)
             download_json_files(config)
-            download_program_csv_files(config)
+            # download_program_csv_files(config)
 
         # Check if the inputs have changed to decide if a run and publication is necessary
         if args.forcerun or run_script_check(config):

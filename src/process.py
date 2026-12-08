@@ -1,10 +1,10 @@
 import pandas as pd
 import numpy as np
-import logging, sys
+import logging
 logger = logging.getLogger(__name__)
 
 from src.export import export_to_csv
-from src.utils import build_drf, sid_list
+from src.utils import build_drf, build_drf_2, sid_list
 
 def output_si_ss(si, ss, config, snapshot=False):
     try:
@@ -1474,8 +1474,8 @@ def service_fte_spending(si, drf, config, snapshot=False):
         logger.debug('...')
         # === SPENDING & FTEs BY PROGRAM ===
         # Load DRF data from utils (i.e. RBPO)
-        drf = build_drf(si, config, snapshot)
-        drf['org_id'] = drf['org_id'].astype(int)
+        # drf = build_drf(si, config, snapshot)
+        # drf['org_id'] = drf['org_id'].astype(int)
 
         # =================================
         # service_fte_spending: FTEs and spending by programs delivering services
@@ -1520,6 +1520,57 @@ def service_fte_spending(si, drf, config, snapshot=False):
     except Exception as e:
         logger.error("Error: %s", e, exc_info=True)
 
+def service_fte_spending_2(si, drf, config, snapshot=False):
+    try:
+        logger.debug('...')
+        # === SPENDING & FTEs BY PROGRAM ===
+        # Load DRF data from utils (i.e. RBPO)
+        # drf = build_drf(si, config, snapshot)
+        # drf['org_id'] = drf['org_id'].astype(int)
+
+        # =================================
+        # service_fte_spending: FTEs and spending by programs delivering services
+        si_drf = si.loc[:, ['service_id', 'fiscal_yr', 'program_id', 'org_id']]
+        si_drf['program_id'] = si_drf['program_id'].str.split(',')
+        si_drf = si_drf.explode('program_id')
+        si_drf = si_drf[si_drf['program_id'].notna()]
+        si_drf['org_id'] = si_drf['org_id'].astype(int)
+
+        service_fte_spending_df = pd.merge(
+            si_drf, 
+            drf, 
+            how='left', 
+            left_on=['fiscal_yr', 'program_id', 'org_id'], 
+            right_on=['si_link_yr', 'program_id', 'org_id'],
+            indicator='valid_program'
+        )
+
+        # Identify programs from service inventory that do not appear in the drf for that fy, org
+        service_fte_spending_df['valid_program'] = (service_fte_spending_df['valid_program'] == 'both')
+
+        # Drop duplicate si_link_yr in favor of just using fy. they should be the same.
+        service_fte_spending_df.drop(columns="si_link_yr", inplace=True)
+
+        # === EXPORT DATAFRAMES ===
+        indicator_exports = {
+            "service_fte_spending_2": service_fte_spending_df
+        }
+
+        # If running a snapshot run, change output directory accordingly
+        if snapshot:
+            INDICATORS_DIR = config['output_dir'] / 'snapshots' / snapshot / config['indicators_dir']
+        else:
+            INDICATORS_DIR = config['output_dir'] / config['indicators_dir']
+        
+        export_to_csv(
+            data_dict=indicator_exports,
+            output_dir=INDICATORS_DIR,
+            snapshot=snapshot
+        )
+
+    except Exception as e:
+        logger.error("Error: %s", e, exc_info=True)
+
 def process_files(si, ss, config, snapshot=False):
     try:
         logger.debug('...')
@@ -1539,6 +1590,9 @@ def process_files(si, ss, config, snapshot=False):
         
         drf = build_drf(si, config, snapshot)
         service_fte_spending(si, drf, config, snapshot)
+
+        drf2 = build_drf_2(si, config, snapshot)
+        service_fte_spending_2(si, drf2, config, snapshot)
 
         return processed_si_ss
         

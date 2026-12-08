@@ -249,7 +249,7 @@ def load_csv(file_name, config, snapshot=False):
 
     else:
         df = pd.read_csv(file_path, keep_default_na=False, na_values='')
-        logger.debug("Loaded %s from input (%d rows, %d columns)", file_path, df.shape[0], df.shape[1])
+        logger.debug("Loaded %s (%d rows, %d columns)", file_path, df.shape[0], df.shape[1])
         return df
 
 def run_script_check(config):
@@ -288,12 +288,12 @@ def run_script_check(config):
 
         # Stop once a difference is found
         if run_flag:
-            logger.info(f'{differences.shape[0]} differences identified in {table}, running script, publishing release')
+            logger.info(f'{differences.shape[0]} differences identified in {table}, running script')
             break
         else:
             logger.info(f'No difference for input {table}. live:{live.shape[0]} rows, {live.shape[1]} cols; local:{local.shape[0]} rows, {local.shape[1]} cols')
 
     if not run_flag:
-        logger.info('No differences identified in inputs. Script will not run, release will not publish.')    
+        logger.info('No differences identified in inputs. Script will not run.')    
 
     return run_flag

@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 from src.export import export_to_csv
 from src.load import load_csv
-from src.utils import dept_list, program_list
+from src.utils import dept_list, program_list_2
 
 def qa_check(si, ss, config, snapshot=False):
     try:
@@ -18,7 +18,7 @@ def qa_check(si, ss, config, snapshot=False):
         
         # Build then import department, program list from utilities
         dept = dept_list(config)
-        program = program_list(config)
+        program = program_list_2(config)
 
         # Determine the current date
         timezone = pytz.timezone('America/Montreal')
@@ -404,11 +404,12 @@ def qa_report(si_qa, ss_qa, config, snapshot=False):
             var_name='issue', 
             value_name='issue_present')
 
+        # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS
         # Filter data only for records where there is a qa issue
         # YEARLY UPDATE!!! MAke sure this includes the latest fy of interest
         si_qa_report = si_qa_report[
             (si_qa_report['issue_present']) & 
-            (si_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025', '2025-2026']))
+            (si_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025', '2025-2026'])) # UPDATE
         ]
 
         si_qa_report = pd.merge(
@@ -465,8 +466,11 @@ def qa_report(si_qa, ss_qa, config, snapshot=False):
 
         ss_qa_report = pd.melt(ss_qa, id_vars=ss_report_cols, value_vars=critical_ss_qa_cols, var_name='issue', value_name='issue_present')
 
-        # YEARLY UPDATE! Make sure this includes all relevant fiscal years
-        ss_qa_report = ss_qa_report[(ss_qa_report['issue_present'] & ss_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025', '2025-2026']))]
+        # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS
+        ss_qa_report = ss_qa_report[
+            (ss_qa_report['issue_present'] & 
+             ss_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025'])) # UPDATE
+        ]
 
         ss_qa_report = pd.merge(
             ss_qa_report, 
