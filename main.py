@@ -18,8 +18,8 @@ def get_config():
     """References YAML config file containing input/output directories, urls, snapshot dates"""
     base_dir = Path(__file__).parent
 
-    # open YAML file
-    with open(base_dir / "src" / "config.yaml", "r", encoding="utf-8") as file:
+    # open YAML file from root folder
+    with open(base_dir / "config.yaml", "r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
 
     # Default arrangement of directories
@@ -35,6 +35,7 @@ def get_config():
     snapshots_list = config["snapshots_list"]
 
     # Paths to tables that must change in order to run the script
+    # Create a three-element list for every item in the config file under run_flag_paths, including the name, local path, and service data repo url.
     run_flag_paths = [
         [
             item["name"],
@@ -47,10 +48,11 @@ def get_config():
     # Links to data for download
     csv_urls = config["csv_urls"]
     json_urls = config["json_urls"]
+
+    # No longer required links - keep for reference
     # program_urls_en = config["program_urls_en"]
     # program_urls_fr = config["program_urls_fr"]
     # program_urls_enfr = config["program_urls_enfr"]
-
 
     # Recurring column lists
     APP_COLS = config["APP_COLS"]

@@ -155,7 +155,8 @@ For a more detailed description of each file and field, please consult [README_i
 ## Other files
 - `main.py` - Python file that orchestrates the processing pipeline.
 - `requirements.txt` - Lists python dependencies.
-- `README_indicators.md` - Detailed information about datasets produced by script
+- `config.yaml` - YAML file with structured data needed for the main script.
+- `README_indicators.md` - Detailed information about datasets produced by script.
 
 ### Python script files (src/)
 - `clean.py`: functions to clean and set up data
