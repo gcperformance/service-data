@@ -48,8 +48,7 @@ def get_config():
     # Links to data for download
     csv_urls = config["csv_urls"]
     json_urls = config["json_urls"]
-
-    # No longer required links - keep for reference
+    # No longer required links for program_urls - keep for reference
     # program_urls_en = config["program_urls_en"]
     # program_urls_fr = config["program_urls_fr"]
     # program_urls_enfr = config["program_urls_enfr"]
