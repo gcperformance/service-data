@@ -85,7 +85,7 @@ python main.py  # Runs full processing pipeline
 ---
 ## Conventions
 ### Service Scope Filtering
-The [Policy on Service and Digital](https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32603) requirement to report services applies only to **external and internal enterprise services**. Any service without `service_scope=EXTERN` or `service_scope=ENTERPRISE` is **excluded** from consolidated datasets (`si.csv` and `ss.csv`).
+- The [Policy on Service and Digital](https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32603) requirement to report services applies only to **external and internal enterprise services**. Any service without `service_scope=EXTERN` or `service_scope=ENTERPRISE` is **excluded** from consolidated datasets (`si.csv` and `ss.csv`).
 
 ### Data Format
 - All CSV files use a semicolon (`;`) as a delimiter between columns.
@@ -94,17 +94,41 @@ The [Policy on Service and Digital](https://www.tbs-sct.canada.ca/pol/doc-eng.as
 - All CSV files produced by the script include a timestamp on the last row of the file. This timestamp also flags if the underlying data comes from a snapshot.
 
 ### Accessing files remotely
-- To access the files in the latest release, point your tool to the following url: `https://github.com/gcperformance/service-data/releases/latest/download/XXX.csv`, replacing xxx.csv with the file you want to access, for example `si.csv` 
-
-### Snapshots
-- A copy of the datasets from a particular date (a snapshot) is maintained separately in order to have a consistent dataset with which to meet reporting requirements.
-- Releases indicate which files are generated from the snapshot by prepending the date to the file name, for example `2025-03-01_si.csv` is equivalent to `si.csv`, but based on data from March 1, 2025.
-- Running the main.py script will generate new outputs with the static snapshot input files for the service inventory (`si_2018.csv`, `si_2024.csv`), service standards (`ss_2018.csv`, `ss_2024.csv`), and departmental results (`rbpo.csv`) data, but retrieving the latest other data.
+- To access the files in the latest release, point your tool to the following url: `https://github.com/gcperformance/service-data/releases/latest/download/XXX.csv`, replacing xxx.csv with the file you want to access, for example `si.csv`
 
 ### Script runs only on change of underlying input data
 - After downloading the input files but before processing the data into new files the script compares local downloaded versions to the live published versions of a handful of key files.
 - The rest of the script is only run if there is a difference detected between the local and the live version. If a difference is detected, a `publish.flag` file is created to instruct the bash client to publish the release.
 - The files consulted are: `si_2024.csv`, `ss_2024.csv`, `si_2018.csv`, `ss_2018.csv`, `sid_registry.csv`, `rbpo.csv`, `program_expenditure.csv`, `program_fte.csv`
+
+### Snapshots
+- A snapshot is a copy of selected input datasets from a particular date. It is stored separately to provide a consistent basis for reporting.
+- In a release, a date prefix identifies an output generated using snapshot inputs. For example, 2025-03-01_si.csv corresponds to si.csv but uses the March 1, 2025 snapshot.
+- Each time `main.py` runs, it generates a full set of outputs using live data and another full set for each snapshot. Snapshot-based outputs use the saved snapshot inputs alongside the latest available values for other data.
+
+#### Adding a snapshot
+
+1. On the snapshot date, run `main.py` from a development environment, such as Codespaces or a local repository. You will need permission to push changes to the repository.
+2. Save the following input files in a dated directory under `inputs/snapshots/`:
+   - `si_2018.csv`
+   - `si_2024.csv`
+   - `ss_2018.csv`
+   - `ss_2024.csv`
+   - `rbpo.csv`
+   - `program_fte.csv`
+   - `program_expenditure.csv`
+
+   For example, files for a snapshot taken on January 30, 2027 would go in `inputs/snapshots/2027-01-30/`.
+
+3. Add the date to `snapshots_list` in `config.yaml`, using the `YYYY-MM-DD` format.
+4. Stage the new CSV files and the configuration change. You can use `git add -f` to add the CSV files without changing `.gitignore`. For example, from the repository root:
+
+   ```bash
+   git add -f -- inputs/snapshots/2027-01-30/
+   git add -- config.yaml
+   ```
+
+5. Review the staged changes, then commit and push them.
 
 ---
 ## Script outputs (outputs/)
