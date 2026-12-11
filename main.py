@@ -3,6 +3,7 @@ import sys
 import time
 import argparse
 import os
+import yaml
 from pathlib import Path
 
 from src.load import download_csv_files, download_json_files, clean_out_input_directory, run_script_check
@@ -14,9 +15,13 @@ from src.comp import build_compare_file
 
 
 def get_config():
-    """Returns a config dictionary containing input/output directories, urls, snapshot dates"""
+    """References YAML config file containing input/output directories, urls, snapshot dates"""
     base_dir = Path(__file__).parent
-    
+
+    # open YAML file from root folder
+    with open(base_dir / "config.yaml", "r", encoding="utf-8") as file:
+        config = yaml.safe_load(file)
+
     # Default arrangement of directories
     input_dir = base_dir / "inputs"
     output_dir = base_dir / "outputs"
@@ -27,92 +32,30 @@ def get_config():
     qa_dir = "qa"
 
     # List of valid snapshots to run
-    snapshots_list = [
-        '2025-03-01',
-        '2026-01-19'
-    ]
+    snapshots_list = config["snapshots_list"]
 
     # Paths to tables that must change in order to run the script
+    # Create a three-element list for every item in the config file under run_flag_paths, including the name, local path, and service data repo url.
     run_flag_paths = [
-        ['si_2024', base_dir / 'inputs' / 'si_2024.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/si_2024.csv'],
-        ['si_2018', base_dir / 'inputs' / 'si_2018.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/si_2018.csv'],
-        ['ss_2024', base_dir / 'inputs' / 'ss_2024.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/ss_2024.csv'],
-        ['ss_2018', base_dir / 'inputs' / 'ss_2018.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/ss_2018.csv'],
-        # ['program_expenditure', base_dir / 'inputs' / 'program_expenditure.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/program_expenditure.csv'],
-        # ['program_fte', base_dir / 'inputs' / 'program_fte.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/program_fte.csv'],
-        ['rbpo', base_dir / 'inputs' / 'rbpo.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/rbpo.csv'],
-        ['sid_registry', base_dir / 'inputs' / 'sid_registry.csv', 'https://github.com/gcperformance/service-data/releases/latest/download/sid_registry.csv']
+        [
+            item["name"],
+            base_dir / item["local_path"],
+            item["url"],
+        ]
+        for item in config["run_flag_paths"]
     ]
 
     # Links to data for download
-    csv_urls = {
-        'si_2018': 'https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/3acf79c0-a5f5-4d9a-a30d-fb5ceba4b60a/download/service_inventory_2018-2023.csv',
-        'si_2024': 'https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/c0cf9766-b85b-48c3-b295-34f72305aaf6/download/service.csv',
-        'ss_2018': 'https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/272143a7-533e-42a1-b72d-622116474a21/download/service_standards_2018-2023.csv',
-        'ss_2024': 'https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/8736cd7e-9bf9-4a45-9eee-a6cb3c43c07e/download/service-std.csv',
-        'org_var': 'https://raw.githubusercontent.com/gcperformance/utilities/refs/heads/master/goc-org-variants.csv',
-        'sid_registry': 'https://raw.githubusercontent.com/gcperformance/utilities/refs/heads/master/goc-service-id-registry.csv',
-        'serv_prog': 'https://raw.githubusercontent.com/gcperformance/utilities/refs/heads/master/goc-service-program.csv',
-        # 'ifoi_en': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/7c131a87-7784-4208-8e5c-043451240d95/download/ifoi_roif_en.csv', no longer in use
-        # 'ifoi_fr': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/45069fe9-abe3-437f-97dd-3f64958bfa85/download/ifoi_roif_fr.csv', no longer in use
-        'rbpo': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/64774bc1-c90a-4ae2-a3ac-d9b50673a895/download/rbpo_rppo_en.csv',
-        # 'op_cost': 'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/respessentielles-coreresp/respessentielles-coreresp.csv'   no longer in use
-        'infobase_orgs': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/d9f87f7f-62f9-4baf-a803-2d8743f38e76/download/organizations.csv',
-        'infobase_programs': 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/8d3cd22d-15b0-468a-bb75-c1e736107c45/download/programs.csv',
-        'program_expenditure' : 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/55934650-3380-44d5-82c1-bb68f8cc5abb/download/programs_spending.csv',
-        'program_fte' : 'https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/49569acc-b550-412e-b789-01d1ac96d879/download/programs_ftes.csv'
-    }
-
-
-    json_urls = {
-        'service_data_dict': 'https://open.canada.ca/data/en/recombinant-published-schema/service.json'
-    }
-
-    # program_urls_en = {
-    #     '2018-2019':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-eng.csv',
-    #     '2019-2020':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-eng.csv',
-    #     '2020-2021':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-eng.csv',
-    #     '2021-2022':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-eng.csv',
-    #     '2022-2023':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-eng.csv',
-    #     '2023-2024':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-eng.csv',
-    #     '2024-2025':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-eng.csv',
-    #     '2025-2026':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-eng.csv'
-    # }
-
-    # program_urls_fr = {
-    #     '2018-2019':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1819-fra.csv',
-    #     '2019-2020':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-1920-fra.csv',
-    #     '2020-2021':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2021-fra.csv',
-    #     '2021-2022':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2122-fra.csv',
-    #     '2022-2023':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2223-fra.csv',
-    #     '2023-2024':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2324-fra.csv',
-    #     '2024-2025':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2425-fra.csv',
-    #     '2025-2026':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2526-fra.csv'
-    #     }
-
-    # program_urls_enfr = {
-    #     '2026-2027':'https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/cp-pc/cp-pc-2627.csv'
-    # }
+    csv_urls = config["csv_urls"]
+    json_urls = config["json_urls"]
+    # No longer required links for program_urls - keep for reference
+    # program_urls_en = config["program_urls_en"]
+    # program_urls_fr = config["program_urls_fr"]
+    # program_urls_enfr = config["program_urls_enfr"]
 
     # Recurring column lists
-    APP_COLS = [
-        'num_applications_by_phone', 
-        'num_applications_online', 
-        'num_applications_in_person', 
-        'num_applications_by_mail', 
-        'num_applications_by_email', 
-        'num_applications_by_fax', 
-        'num_applications_by_other'
-    ]
-
-    OIP_COLS = [
-        'os_account_registration',
-        'os_authentication',
-        'os_application',
-        'os_decision',
-        'os_issuance',
-        'os_issue_resolution_feedback',
-    ]
+    APP_COLS = config["APP_COLS"]
+    OIP_COLS = config["OIP_COLS"]
   
     return {
         "snapshots_list":snapshots_list,
