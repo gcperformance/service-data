@@ -469,7 +469,7 @@ def qa_report(si_qa, ss_qa, config, snapshot=False):
         # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS
         ss_qa_report = ss_qa_report[
             (ss_qa_report['issue_present'] & 
-             ss_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025'])) # UPDATE
+             ss_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025', '2025-2026'])) # UPDATE
         ]
 
         ss_qa_report = pd.merge(

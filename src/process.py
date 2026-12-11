@@ -835,9 +835,30 @@ def drr(si, ss, config, snapshot=False):
         # Determine score
         pip18['pip18_score'] = (pip18['service_with_feedback_count']/pip18['service_count'])*100
 
+        # =================================
+        # Updated indicator for TBS, service management: Fraction of standards that met their target:
+        # Defined and approved late 2025, this will replace DRR Indicator ID DR-2468.
+        # Calculation/formula: Number of service standards met / total number of service standards
+        # Note: The calculation includes service standards for external and internal enterprise services
+        # where performance results are available. Service standards without measurable performance
+        # data (e.g. reported as “blanks”) are excluded from the calculation.
+
+        # Select relevant columns and drop rows with missing values
+        drr_2468_replace = ss.loc[:, ['fiscal_yr', 'org_id', 'service_id', 'service_standard_id', 'target_met']].dropna()
+
+        drr_2468_replace['service_standard_met'] = drr_2468_replace['target_met'] == 'Y'
+        drr_2468_replace['service_standard_count'] = drr_2468_replace['target_met'].isin(['Y', 'N'])
+
+        drr_2468_replace = drr_2468_replace.groupby(['fiscal_yr'], as_index=False).agg(
+            service_standard_met=('service_standard_met', 'sum'),
+            service_standard_count=('service_standard_count', 'sum')
+        )
+
+        # Determine score
+        drr_2468_replace['drr_2468_replace_score'] = (drr_2468_replace['service_standard_met']/drr_2468_replace['service_standard_count'])*100
 
         # === SUMMARY DRR TABLE === 
-        drr_dfs = [dr2467, dr2468, dr2469, pip18]
+        drr_dfs = [dr2467, dr2468, dr2469, pip18, drr_2468_replace]
         index_cols = ['fiscal_yr']
         
         # Set index for each DataFrame in the list
