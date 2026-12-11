@@ -103,23 +103,13 @@ python main.py  # Runs full processing pipeline
 
 ### Snapshots
 - A snapshot is a copy of selected input datasets from a particular date. It is stored separately to provide a consistent basis for reporting.
-- In a release, a date prefix identifies an output generated using snapshot inputs. For example, 2025-03-01_si.csv corresponds to si.csv but uses the March 1, 2025 snapshot.
+- In a release, a date prefix identifies an output generated using snapshot inputs. For example, `2025-03-01_si.csv` corresponds to `si.csv` but uses the March 1, 2025 snapshot.
 - Each time `main.py` runs, it generates a full set of outputs using live data and another full set for each snapshot. Snapshot-based outputs use the saved snapshot inputs alongside the latest available values for other data.
 
 #### Adding a snapshot
 
 1. On the snapshot date, run `main.py` from a development environment, such as Codespaces or a local repository. You will need permission to push changes to the repository.
-2. Save the following input files in a dated directory under `inputs/snapshots/`:
-   - `si_2018.csv`
-   - `si_2024.csv`
-   - `ss_2018.csv`
-   - `ss_2024.csv`
-   - `rbpo.csv`
-   - `program_fte.csv`
-   - `program_expenditure.csv`
-
-   For example, files for a snapshot taken on January 30, 2027 would go in `inputs/snapshots/2027-01-30/`.
-
+2. Save the following input files in a dated directory under `inputs/snapshots/`: `si_2018.csv`, `si_2024.csv`, `ss_2018.csv`, `ss_2024.csv`, `rbpo.csv`, `program_fte.csv`, `program_expenditure.csv`. For example, files for a snapshot taken on January 30, 2027 would go in `inputs/snapshots/2027-01-30/`.
 3. Add the date to `snapshots_list` in `config.yaml`, using the `YYYY-MM-DD` format.
 4. Stage the new CSV files and the configuration change. You can use `git add -f` to add the CSV files without changing `.gitignore`. For example, from the repository root:
 
