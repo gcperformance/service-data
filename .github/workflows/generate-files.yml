@@ -156,12 +156,24 @@ jobs:
               fi
             done
           }
+          
+          # Read the config.yaml file and extract the list of valid snapshot dates
+          snapshot_dates="$(python - <<'PY'
+          import yaml
 
-          # Copy snapshot files for the first snapshot date.
-          copy_snapshot_files "2025-03-01"
+          with open("config.yaml", encoding="utf-8") as config_file:
+              snapshots = yaml.safe_load(config_file)["snapshots_list"]
+          # Copy snapshot files for each snapshot date listed in config.yaml.
+          for snapshot in snapshots:
+              print(snapshot)
+          PY
+          )"
 
-          # Copy snapshot files for the second snapshot date.
-          copy_snapshot_files "2026-01-19"
+          if [[ -n "$snapshot_dates" ]]; then
+            while IFS= read -r snapshot_date; do
+              copy_snapshot_files "$snapshot_date"
+            done <<< "$snapshot_dates"
+          fi
 
       # Step: Build a simple manifest listing all files that are about to be
       # uploaded as release assets.
