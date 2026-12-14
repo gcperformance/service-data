@@ -5,6 +5,7 @@
 snapshots_list:
 - "2025-03-01"
 - "2026-01-19"
+- "2026-12-14"
 
 # Paths to tables in service-data repo for which at least one difference with the latest release must be detected in order for the script to run. 
 # See src/load.py/run-script-check
