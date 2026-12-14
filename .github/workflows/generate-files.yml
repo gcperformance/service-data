@@ -146,11 +146,10 @@ jobs:
             done
           }
 
-          # Copy snapshot files for the first snapshot date.
+          # Copy snapshot files.
           copy_snapshot_files "2025-03-01"
-
-          # Copy snapshot files for the second snapshot date.
           copy_snapshot_files "2026-01-19"
+          copy_snapshot_files "2026-12-14"
 
       # Step: Build a simple manifest listing all files that are about to be
       # uploaded as release assets.
