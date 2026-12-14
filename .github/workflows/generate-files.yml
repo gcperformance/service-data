@@ -17,7 +17,7 @@ on:
   schedule:
     - cron: '0 10 * * 1-5'
   
-  # Allow the workflow to be started manually from the Actions tab. Receives user input on whether to force a release.
+  # Allow the workflow to be started manually from the Actions tab.
   workflow_dispatch:
 
 # Prevent overlapping runs of this workflow from executing at the same time.
