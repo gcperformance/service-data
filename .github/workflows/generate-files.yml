@@ -19,11 +19,6 @@ on:
   
   # Allow the workflow to be started manually from the Actions tab. Receives user input on whether to force a release.
   workflow_dispatch:
-    inputs:
-      force_release:
-        description: 'Type "yes" to confirm if you want to force a refresh even if no changes are detected in the underlying data.'
-        required: false
-        default: 'no'
 
 # Prevent overlapping runs of this workflow from executing at the same time.
 # This helps avoid multiple runs trying to create or update releases together.
@@ -74,11 +69,16 @@ jobs:
       # the outputs/ and inputs/ directories.
       - name: Run main.py
         run: python main.py
+
+      # Step: Check if the workflow was triggered manually and run main.py with force run option.
+      - name: Force run main.py if triggered manually
+        if: github.event_name == 'workflow_dispatch'
+        run: python main.py --force-run
         
       # Step: Check the presence of the publish.flag file
       #
       # Important behavior:
-      # - the main script generates a publish.flag file if it detects a difference. If force release is confirmed by typing "yes", publish.flag
+      # - the main script generates a publish.flag file if it detects a difference. If force run is initiated, release 
       # will be generated regardless of whether there is a difference or not.
       - name: Check release flag
         id: publish_gate
@@ -87,9 +87,6 @@ jobs:
           if [[ -f publish.flag ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "publish.flag found; release is enabled."
-          elif [[ "${{ inputs.force_release }}" == "yes" ]]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-            echo "force_release input is true; release is enabled."
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "publish.flag not found; release will be skipped."
