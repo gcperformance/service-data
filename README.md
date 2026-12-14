@@ -111,8 +111,7 @@ python main.py  # Runs full processing pipeline
 1. On the snapshot date, run `main.py` from a development environment, such as Codespaces or a local repository. You will need permission to push changes to the repository.
 2. Save the following input files in a dated directory under `inputs/snapshots/`: `si_2018.csv`, `si_2024.csv`, `ss_2018.csv`, `ss_2024.csv`, `rbpo.csv`, `program_fte.csv`, `program_expenditure.csv`. For example, files for a snapshot taken on January 30, 2027 would go in `inputs/snapshots/2027-01-30/`.
 3. Add the date to `snapshots_list` in `config.yaml`, using the `YYYY-MM-DD` format.
-4. Call the `copy_snapshot_files` function for the new date in the `Prepare snapshot files for release` step.
-5. Stage the new CSV files and the configuration change. You can use `git add -f` to add the CSV files without changing `.gitignore`. For example, from the repository root:
+4. Stage the new CSV files and the configuration change. You can use `git add -f` to add the CSV files without changing `.gitignore`. For example, from the repository root:
 
    ```bash
    git add -f -- inputs/snapshots/2027-01-30/
