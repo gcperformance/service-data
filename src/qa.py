@@ -404,12 +404,14 @@ def qa_report(si_qa, ss_qa, config, snapshot=False):
             var_name='issue', 
             value_name='issue_present')
 
-        # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS
+        # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS IN CONFIG.YAML
+        # References relevant fiscal years list from config.yaml file
+        fiscal_years = config["fiscal_years"]
         # Filter data only for records where there is a qa issue
-        # YEARLY UPDATE!!! MAke sure this includes the latest fy of interest
+        # YEARLY UPDATE!!! Make sure config.yaml includes the latest fy of interest
         si_qa_report = si_qa_report[
             (si_qa_report['issue_present']) & 
-            (si_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025', '2025-2026'])) # UPDATE
+            (si_qa_report['fiscal_yr'].isin(fiscal_years))
         ]
 
         si_qa_report = pd.merge(
@@ -466,10 +468,10 @@ def qa_report(si_qa, ss_qa, config, snapshot=False):
 
         ss_qa_report = pd.melt(ss_qa, id_vars=ss_report_cols, value_vars=critical_ss_qa_cols, var_name='issue', value_name='issue_present')
 
-        # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS
+        # ANNUAL MAINTENANCE - UPDATE FISCAL YEARS IN CONFIG.YAML
         ss_qa_report = ss_qa_report[
             (ss_qa_report['issue_present'] & 
-             ss_qa_report['fiscal_yr'].isin(['2023-2024', '2024-2025', '2025-2026'])) # UPDATE
+             ss_qa_report['fiscal_yr'].isin(fiscal_years))
         ]
 
         ss_qa_report = pd.merge(
