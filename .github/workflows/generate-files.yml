@@ -64,16 +64,25 @@ jobs:
           echo "time=$(date +'%H-%M-%S')" >> $GITHUB_OUTPUT
           echo "commit_hash=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
-      # Step: Execute the Python data-processing script.
+      # Step: Execute the Python data-processing script. Runs main script with force run option if the release was triggered manually.
       # This is expected to generate or refresh the files placed under
       # the outputs/ and inputs/ directories.
       - name: Run main.py
-        run: python main.py
+        env:
+          FORCE_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+        shell: bash
+        run: |
+          if [[ "$FORCE_RUN" == "true" ]]; then
+            python main.py --forcerun
+          else
+            python main.py
+          fi        
         
       # Step: Check the presence of the publish.flag file
       #
       # Important behavior:
-      # - the main script generates a publish.flag file if it detects a difference
+      # - the main script generates a publish.flag file if it detects a difference. If force run is initiated, release 
+      # will be generated regardless of whether there is a difference or not.
       - name: Check release flag
         id: publish_gate
         shell: bash
@@ -81,6 +90,8 @@ jobs:
           if [[ -f publish.flag ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "publish.flag found; release is enabled."
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "publish.flag not found; release will be skipped."
@@ -145,11 +156,24 @@ jobs:
               fi
             done
           }
+          
+          # Read the config.yaml file and extract the list of valid snapshot dates
+          snapshot_dates="$(python - <<'PY'
+          import yaml
 
-          # Copy snapshot files.
-          copy_snapshot_files "2025-03-01"
-          copy_snapshot_files "2026-01-19"
-          copy_snapshot_files "2026-12-14"
+          with open("config.yaml", encoding="utf-8") as config_file:
+              snapshots = yaml.safe_load(config_file)["snapshots_list"]
+          # Copy snapshot files for each snapshot date listed in config.yaml.
+          for snapshot in snapshots:
+              print(snapshot)
+          PY
+          )"
+
+          if [[ -n "$snapshot_dates" ]]; then
+            while IFS= read -r snapshot_date; do
+              copy_snapshot_files "$snapshot_date"
+            done <<< "$snapshot_dates"
+          fi
 
       # Step: Build a simple manifest listing all files that are about to be
       # uploaded as release assets.
