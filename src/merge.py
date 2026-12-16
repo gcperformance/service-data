@@ -13,7 +13,8 @@ def merge_si(config, snapshot=False):
     try:
         # Load org variant list and program-service correspondence table
         org_var = load_csv('org_var.csv', config)
-        serv_prog = load_csv('serv_prog.csv', config)
+        # serv_prog = load_csv('serv_prog.csv', config) REMOVED 2026-12-16. 
+        # Updated historical service inventory and relevant snapshots to no longer need to import program ids. keeping for reference
         
         # Load department list from utils
         dept = dept_list(config, export=True)
@@ -94,13 +95,16 @@ def merge_si(config, snapshot=False):
         
         # Add program_id to 2018 dataset
         # Collapse all the program id's in the serv_prog table for unique combinations of fiscal_yr and service_id
-        collapsed_serv_prog = (
-            serv_prog.groupby(['fiscal_yr', 'service_id'], as_index=False)
-            .agg({'program_id': lambda x: ','.join(sorted(x))})
-        )
+        # REMOVED 2026-12-16. Updated historical service inventory and relevant snapshots to no longer need to import program ids
+        # keeping for reference
+
+        # collapsed_serv_prog = (
+        #     serv_prog.groupby(['fiscal_yr', 'service_id'], as_index=False)
+        #     .agg({'program_id': lambda x: ','.join(sorted(x))})
+        # )
         
-        # Merge the collapsed program id table into the 2018 dataset
-        si_2018_tidy = pd.merge(si_2018_tidy, collapsed_serv_prog, on=['fiscal_yr', 'service_id'], how='left')
+        # # Merge the collapsed program id table into the 2018 dataset
+        # si_2018_tidy = pd.merge(si_2018_tidy, collapsed_serv_prog, on=['fiscal_yr', 'service_id'], how='left')
         
         # Add missing columns to both datasets
         # Determine the set of columns for both datasets
