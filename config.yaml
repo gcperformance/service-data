@@ -6,13 +6,6 @@ snapshots_list:
 - "2025-03-01"
 - "2026-01-19"
 
-# Needs to be updated each year to include latest fiscal year of interest. Used in quality assurance script to identify records where is a an issue.
-# See src/qa.py.
-fiscal-years:
-- "2023-2024"
-- "2024-2025"
-- "2025-2026"
-
 # Paths to tables in service-data repo for which at least one difference with the latest release must be detected in order for the script to run. 
 # See src/load.py/run-script-check
 run_flag_paths:

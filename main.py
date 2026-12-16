@@ -34,9 +34,6 @@ def get_config():
     # List of valid snapshots to run
     snapshots_list = config["snapshots_list"]
 
-    # List of relevant fiscal years for quality assurance checks
-    fiscal_years = config["fiscal-years"]
-
     # Paths to tables that must change in order to run the script
     # Create a three-element list for every item in the config file under run_flag_paths, including the name, local path, and service data repo url.
     run_flag_paths = [
@@ -74,8 +71,7 @@ def get_config():
         # "program_csv_urls_enfr": program_urls_enfr,
         "app_cols": APP_COLS,
         "oip_cols": OIP_COLS,
-        "run_flag_paths": run_flag_paths,
-        "fiscal_years": fiscal_years
+        "run_flag_paths": run_flag_paths
     }
 
 def setup_logging():
