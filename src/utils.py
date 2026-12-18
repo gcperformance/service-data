@@ -466,7 +466,10 @@ def program_list_2(config):
     try:
         logger.debug('...')
         program_df = load_csv('infobase_programs.csv', config)
-        program_df = program_df.loc[program_df['year']>=2018, ['year', 'organization_id', 'program_code', 'name_en','name_fr']]
+        program_df = program_df.loc[
+            (program_df['year']>=2018) & (program_df['type']=='program') & (program_df['program_code'] != '00000'),
+            ['year', 'organization_id', 'program_code', 'name_en','name_fr']
+        ]
 
         clean_program_col_names = {
             'year':'latest_valid_fy',
