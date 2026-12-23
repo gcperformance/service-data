@@ -1,6 +1,6 @@
 # Government of Canada Service Inventory
 ## Service Performance Data Review and Analysis
-
+[![Process and Release Service Data](https://github.com/gcperformance/service-data/actions/workflows/generate-files.yml/badge.svg)](https://github.com/gcperformance/service-data/actions/workflows/generate-files.yml)
 ### Introduction
 
 This Python project processes Government of Canada Service Inventory data, merging historical and current datasets to produce structured CSV outputs for visualization and further analysis.
